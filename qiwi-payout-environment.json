@@ -1,0 +1,40 @@
+{
+  "id": "qiwi-payout-env",
+  "name": "QIWI Payout Test Env",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://api-test.qiwi.com/partner/payout",
+      "enabled": true
+    },
+    {
+      "key": "token",
+      "value": "ваш_jwt_или_api_токен",
+      "enabled": true
+    },
+    {
+      "key": "agentId",
+      "value": "ваш_agent_id",
+      "enabled": true
+    },
+    {
+      "key": "pointId",
+      "value": "ваш_point_id",
+      "enabled": true
+    },
+    {
+      "key": "paymentId",
+      "value": "{{$uuid}}",
+      "enabled": true
+    },
+    {
+      "key": "createdPaymentId",
+      "value": "",
+      "enabled": true
+    }
+  ],
+  "timestamp": 0,
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2025-09-03T00:00:00.000Z",
+  "_postman_exported_using": "Postman/10.x"
+}

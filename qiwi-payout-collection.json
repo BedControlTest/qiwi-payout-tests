@@ -1,0 +1,89 @@
+{
+  "info": {
+    "name": "QIWI Payout API v1 – Basic Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Check Service Availability – Get Payments",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" },
+          { "key": "Accept", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/agents/{{agentId}}/points/{{pointId}}/payments",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1","agents","{{agentId}}","points","{{pointId}}","payments"]
+        }
+      },
+      "event": [{"listen": "test", "script": { "exec": ["pm.test(\"Status code is 200\", function () {pm.response.to.have.status(200);});"] }}]
+    },
+    {
+      "name": "2. Get Balance – Must be > 0",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" },
+          { "key": "Accept", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/agents/{{agentId}}/points/{{pointId}}/balance",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1","agents","{{agentId}}","points","{{pointId}}","balance"]
+        }
+      },
+      "event": [{"listen": "test", "script": { "exec": [
+        "pm.test(\"Status code is 200\", function () {pm.response.to.have.status(200);});",
+        "var json = pm.response.json();",
+        "pm.test(\"Balance exists and > 0\", function () {pm.expect(parseFloat(json.balance.value)).to.be.above(0);});"
+      ] }}]
+    },
+    {
+      "name": "3. Create Payment – 1 RUB",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" },
+          { "key": "Accept", "value": "application/json", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/agents/{{agentId}}/points/{{pointId}}/payments/{{paymentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1","agents","{{agentId}}","points","{{pointId}}","payments","{{paymentId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"recipientDetails\": { \"providerCode\": \"qiwi-wallet\", \"fields\": { \"account\": \"79123456789\" } },\n  \"amount\": { \"value\": \"1.00\", \"currency\": \"RUB\" },\n  \"source\": { \"paymentType\": \"NO_EXTRA_CHARGE\", \"paymentToolType\": \"BANK_ACCOUNT\", \"paymentTerminalType\": \"INTERNET_BANKING\" }\n}"
+        }
+      },
+      "event": [{"listen": "test", "script": { "exec": [
+        "pm.test(\"Status code is 200\", function () {pm.response.to.have.status(200);});",
+        "var json = pm.response.json();",
+        "pm.test(\"paymentId returned\", function () {pm.expect(json.paymentId).to.exist;});",
+        "postman.setEnvironmentVariable(\"createdPaymentId\", json.paymentId);"
+      ] }}]
+    },
+    {
+      "name": "4. Execute Payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}", "type": "text" },
+          { "key": "Accept", "value": "application/json", "type": "text" }
+        ],
+        "url": {"raw": "{{baseUrl}}/v1/agents/{{agentId}}/points/{{pointId}}/payments/{{createdPaymentId}}/execute",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1","agents","{{agentId}}","points","{{pointId}}","payments","{{createdPaymentId}}","execute"]
+        }
+      },
+      "event": [{"listen": "test", "script": { "exec": [
+        "pm.test(\"Status code is 200\", function () {pm.response.to.have.status(200);});",
+        "var json = pm.response.json();",
+        "pm.test(\"Status is IN_PROGRESS or SUCCESS\", function () {pm.expect(json.status.value).to.be.oneOf([\"IN_PROGRESS\",\"SUCCESS\",\"COMPLETED\",\"READY\"]);});"
+      ] }}]
+    }
+  ]
+}
